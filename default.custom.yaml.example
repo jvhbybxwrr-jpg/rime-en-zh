@@ -1,0 +1,8 @@
+# 把「英打中文」加入 RIME 方案列表
+# 用法：把下面 patch 段合并进你的 default.custom.yaml；
+# 如果你还没有 default.custom.yaml，把本文件改名为 default.custom.yaml 直接放进用户文件夹，然后重新部署。
+patch:
+  schema_list:
+    - schema: en_zh        # 英打中文（本方案）
+    # 你原来在用的方案也列在这里，例如：
+    # - schema: luna_pinyin_simp
