@@ -1,8 +1,9 @@
-# 把「英打中文」加入 RIME 方案列表
+# 把「英打中文·整句」「英打中文」加入 RIME 方案列表（v2.0）
 # 用法：把下面 patch 段合并进你的 default.custom.yaml；
 # 如果你还没有 default.custom.yaml，把本文件改名为 default.custom.yaml 直接放进用户文件夹，然后重新部署。
 patch:
   schema_list:
-    - schema: en_zh        # 英打中文（本方案）
-    # 你原来在用的方案也列在这里，例如：
-    # - schema: luna_pinyin_simp
+    - schema: en_sent          # 英打中文·整句（v2.0 新增，默认首选）
+    - schema: en_zh            # 英打中文（逐词）
+    - schema: luna_pinyin_simp # 朙月拼音简体（整句方案的反查模式依赖它，请保留）
+    # 你原来在用的其他方案也可以继续列在这里

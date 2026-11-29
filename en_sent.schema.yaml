@@ -1,0 +1,79 @@
+# en_sent.schema.yaml — 英打中文·整句 (rime-en-zh v2)
+# Type a whole English sentence: candidate #1 is always the full-sentence
+# Chinese translation (live). English word completions follow. Enter
+# commits the translation. Control+space toggles the reverse lookup
+# (type pinyin -> Chinese word + its English equivalents; digits pick
+# English, Return commits the Chinese word).
+
+schema:
+  schema_id: en_sent
+  name: 英打中文·整句
+  version: "2.0.0"
+  author:
+    - rime-en-zh
+  description: |
+    打英文整句，候选首位实时出整句中文翻译；回车整句上屏。
+    Ctrl+空格切反查：打拼音出中文词与对应英文，数字选英文、回车出中文。
+  dependencies: []
+
+switches:
+  - name: en_reverse
+    states: [整句, 反查]
+    reset: 0
+  - name: ascii_mode
+    states: [中文, 英文]
+    reset: 0
+  - name: full_shape
+    states: [半角, 全角]
+    reset: 0
+  - name: ascii_punct
+    states: [英文标点, 中文标点]
+    reset: 0
+
+engine:
+  processors:
+    - lua_processor@en_sent_processor
+    - ascii_composer
+    - key_binder
+    - speller
+    - punct_processor
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - lua_translator@en_sent_translator
+    - lua_translator@en_rev_translator
+  filters:
+    - uniquifier
+
+menu:
+  page_size: 9
+
+# The space is part of the alphabet so a whole sentence (words + spaces)
+# forms ONE segment for the sentence translator. The delimiter is a
+# character that never occurs in English input.
+speller:
+  alphabet: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  delimiter: "`"
+  auto_select: false
+  # Without this, the speller refuses the space key outright (librime
+  # default) and it falls through to the selector, which commits the
+  # current word — making sentence input impossible.
+  use_space: true
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: always, accept: "Control+space", toggle: en_reverse }
+    # Fallback toggle: Windows may intercept Control+space as its own
+    # input-language switch before the IME ever sees it.
+    - { when: always, accept: F9, toggle: en_reverse }
