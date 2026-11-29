@@ -5,13 +5,13 @@
 schema:
   schema_id: en_zh
   name: 英打中文
-  version: "1.0.0"
+  version: "1.1.0"
   author:
     - Lux & ja
   description: |
     打英文单词/连写短语，输出中文。
     例：hello → 你好；thankyou → 谢谢你；goodmorning → 早上好。
-    词库 4,974 个单词 + 256 条短语，离线本地运行，不联网。
+    词库 11,000 个单词 + 256 条短语，含多义候选与不规则词形变化，离线本地运行，不联网。
 
 switches:
   - name: ascii_mode
