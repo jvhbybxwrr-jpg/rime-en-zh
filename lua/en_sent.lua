@@ -89,7 +89,9 @@ local function sent_translator(input, seg, env)
   end
 
   -- candidates 2+: completions / corrections for the word being typed
-  if lower:sub(-1) ~= " " then
+  -- (suppressed while a possessive is being typed — tom's / students' —
+  -- where the trailing fragment after the apostrophe is not a new word)
+  if lower:sub(-1) ~= " " and not lower:match("'s?$") and not lower:match("'%a+$") then
     local last = lower:match("(%a+)$")
     if last ~= nil and #last >= 1 then
       local comps = engine.complete(last)

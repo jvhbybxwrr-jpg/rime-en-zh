@@ -59,7 +59,7 @@ menu:
 # forms ONE segment for the sentence translator. The delimiter is a
 # character that never occurs in English input.
 speller:
-  alphabet: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  alphabet: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ '"
   delimiter: "`"
   auto_select: false
   # Without this, the speller refuses the space key outright (librime

@@ -226,9 +226,15 @@ local PROFESSION = { teacher = 1, doctor = 1, student = 1, nurse = 1, driver = 1
 local KINSHIP = { mother = 1, father = 1, sister = 1, brother = 1, grandma = 1, grandpa = 1, grandmother = 1, grandfather = 1, son = 1, daughter = 1, husband = 1, wife = 1, baby = 1, homework = 1, school = 1, family = 1 }
 local SKILL_VERB = { swim = 1, ride = 1, play = 1, speak = 1, sing = 1, dance = 1, drive = 1, draw = 1, cook = 1, fly = 1, run = 1, jump = 1, skate = 1, ski = 1 }
 local LANG_WORD = { english = "英语", chinese = "中文", french = "法语", japanese = "日语", korean = "韩语", german = "德语", spanish = "西班牙语", russian = "俄语" }
-local ALIAS_ZH = { mom = "妈妈", dad = "爸爸", tom = "汤姆", mary = "玛丽", film = "电影" }
+local ALIAS_ZH = { mom = "妈妈", dad = "爸爸", tom = "汤姆", mary = "玛丽", film = "电影",
+  john = "约翰", lucy = "露西", jack = "杰克", mike = "迈克", lily = "莉莉", anna = "安娜", bob = "鲍勃", sam = "山姆",
+  kate = "凯特", peter = "彼得", david = "大卫", emma = "艾玛", james = "詹姆斯", ben = "本", amy = "艾米", leo = "里奥",
+  mia = "米娅", alex = "亚历克斯", max = "马克斯", jane = "简", paul = "保罗", mark = "马克", luke = "卢克", adam = "亚当",
+  george = "乔治", henry = "亨利", oliver = "奥利弗", sophia = "索菲亚", lucas = "卢卡斯", ethan = "伊森", noah = "诺亚",
+  ava = "艾娃", ella = "艾拉", grace = "格蕾丝", chloe = "克洛伊", zoe = "佐伊", ruby = "露比", kevin = "凯文", brian = "布莱恩",
+  sarah = "萨拉", julia = "朱莉娅", emily = "艾米丽", daniel = "丹尼尔", michael = "迈克尔", jessica = "杰西卡", lisa = "莉萨", nancy = "南希" }
 local NUMW = { one = "一", two = "二", three = "三", four = "四", five = "五", six = "六", seven = "七", eight = "八", nine = "九", ten = "十" }
-local NOUN_SENSE = { light = "灯", watch = "手表", can = "罐头", film = "电影" }
+local NOUN_SENSE = { light = "灯", watch = "手表", can = "罐头", film = "电影", season = "季节", face = "脸", meeting = "会议" }
 local INDEF_SUBJ = { everyone = "每个人都", everybody = "每个人都", someone = "有人", somebody = "有人", anyone = "任何人", anybody = "任何人", nobody = "没有人", everything = "一切都" }
 local PLAY_VERB = { football = "踢", soccer = "踢", basketball = "打", volleyball = "打", tennis = "打", badminton = "打", pingpong = "打", baseball = "打", hockey = "打", golf = "打", piano = "弹", guitar = "弹", violin = "拉", flute = "吹", trumpet = "吹", drum = "敲", drums = "敲", chess = "下", game = "玩", games = "玩" }
 local COLOR_CORE = { ["红色"] = "红", ["蓝色"] = "蓝", ["绿色"] = "绿", ["黄色"] = "黄", ["黑色"] = "黑", ["白色"] = "白", ["紫色"] = "紫", ["粉色"] = "粉", ["棕色"] = "棕", ["灰色"] = "灰", ["橙色"] = "橙" }
@@ -255,7 +261,7 @@ end
 local locNP  -- forward declaration; defined after translateNP is declared
 
 local ADJ = {}
-for _, w in ipairs(split_str("happy sad tired busy hungry ready sick angry afraid worried excited surprised proud shy brave kind friendly polite funny boring quiet noisy pretty tall fat thin heavy rich poor cheap safe dangerous bright dark deep wide sweet sour spicy salty hot cold warm cool good bad big small new old young fast slow easy hard soft wet dry full empty long short high low right wrong true sure free important difficult interesting careful beautiful lovely nice fine great wonderful terrible strange clean dirty early late happy glad sorry ready red blue green yellow black white orange purple pink brown gray", " ")) do
+for _, w in ipairs(split_str("happy sad tired busy hungry ready sick angry afraid worried excited surprised proud shy brave kind friendly polite funny boring bored quiet noisy pretty tall fat thin heavy rich poor cheap safe dangerous bright dark deep wide sweet sour spicy salty hot cold warm cool good bad big small new old young fast slow easy hard soft wet dry full empty long short high low right wrong true sure free important difficult interesting careful beautiful lovely nice fine great wonderful terrible strange clean dirty early late happy glad sorry ready red blue green yellow black white orange purple pink brown gray", " ")) do
   ADJ[w] = 1
 end
 
@@ -263,12 +269,19 @@ end
 -- TIME_KEYS is a stable sort by word count descending, as in JS.
 local TIME_PAIRS = {
   { "in the morning", "早上" }, { "in the afternoon", "下午" }, { "in the evening", "晚上" },
-  { "every morning", "每天早上" }, { "every night", "每天晚上" }, { "every day", "每天" },
+  { "in spring", "春天" }, { "in summer", "夏天" }, { "in autumn", "秋天" }, { "in winter", "冬天" },
+  { "after dinner", "晚餐后" }, { "after lunch", "午餐后" }, { "after breakfast", "早餐后" },
+  { "every morning", "每天早上" }, { "every evening", "每天晚上" }, { "every night", "每天晚上" }, { "every day", "每天" },
   { "every week", "每周" }, { "every year", "每年" }, { "last night", "昨晚" }, { "last week", "上周" },
   { "last month", "上个月" }, { "last year", "去年" }, { "next week", "下周" }, { "next month", "下个月" },
   { "next year", "明年" }, { "this morning", "今天早上" }, { "this week", "这周" }, { "this year", "今年" },
   { "at night", "夜里" }, { "at noon", "中午" }, { "all day", "一整天" }, { "all night", "整晚" },
   { "after school", "放学后" }, { "after class", "下课后" }, { "after work", "下班后" },
+  { "on monday", "星期一" }, { "on tuesday", "星期二" }, { "on wednesday", "星期三" }, { "on thursday", "星期四" },
+  { "on friday", "星期五" }, { "on saturday", "星期六" }, { "on sunday", "星期日" },
+  { "in january", "一月" }, { "in february", "二月" }, { "in march", "三月" }, { "in april", "四月" }, { "in may", "五月" },
+  { "in june", "六月" }, { "in july", "七月" }, { "in august", "八月" }, { "in september", "九月" }, { "in october", "十月" },
+  { "in november", "十一月" }, { "in december", "十二月" },
   { "long ago", "很久以前" },
   { "today", "今天" }, { "tomorrow", "明天" }, { "yesterday", "昨天" }, { "tonight", "今晚" }, { "now", "现在" },
 }
@@ -299,8 +312,13 @@ local GREET_PHRASES = {
 local GREET_MAP = {}
 for _, p in ipairs(GREET_PHRASES) do GREET_MAP[p[1]] = p[2] end
 local PHRASE_MAP = {}
-for _, p in ipairs(PHRASES) do PHRASE_MAP[p[1]] = p[2] end
+-- template glosses with a …… slot are not translations; skip them (see JS)
+for _, p in ipairs(PHRASES) do if not p[2]:find("……", 1, true) then PHRASE_MAP[p[1]] = (p[2]:gsub("（.-）", "")) end end
 PHRASE_MAP["stay home"] = "待在家里"
+PHRASE_MAP["go straight"] = "一直走"
+PHRASE_MAP["go straight ahead"] = "一直走"
+PHRASE_MAP["on the way home"] = "在回家的路上"
+PHRASE_MAP["on the way"] = "在路上"
 PHRASE_MAP["go home"] = "回家"
 PHRASE_MAP["get home"] = "到家"
 PHRASE_MAP["have a test"] = "考试"
@@ -310,7 +328,11 @@ PHRASE_MAP["have an exam"] = "考试"
 local function stemOf(en)
   if not en then return nil end
   if #en > 4 and en:sub(-3) == "ies" then local s1 = en:sub(1, -4) .. "y"; if findWord(s1) then return s1 end end
-  if #en > 3 and en:sub(-2) == "es" then local s2 = en:sub(1, -3); if findWord(s2) then return s2 end end
+  if #en > 3 and en:sub(-2) == "es" then
+    local s2 = en:sub(1, -3)
+    local lastC = s2:sub(-1)
+    if (lastC == "s" or lastC == "x" or lastC == "z" or lastC == "o" or s2:sub(-2) == "ch" or s2:sub(-2) == "sh") and findWord(s2) then return s2 end
+  end
   if #en > 3 and en:sub(-1) == "s" and en:sub(-2) ~= "ss" then local s3 = en:sub(1, -2); if findWord(s3) then return s3 end end
   return nil
 end
@@ -335,28 +357,49 @@ local function baseForm(en)
     if findWord(st2 .. "e") then return st2 .. "e" end
     if #st2 > 2 and st2:sub(-1) == st2:sub(-2, -2) then local d2 = st2:sub(1, -2); if findWord(d2) then return d2 end end
   end
-  if #en > 3 and en:sub(-2) == "es" then b = en:sub(1, -3); if findWord(b) then return b end end
+  if #en > 3 and en:sub(-2) == "es" then
+    b = en:sub(1, -3)
+    local lastC2 = b:sub(-1)
+    if (lastC2 == "s" or lastC2 == "x" or lastC2 == "z" or lastC2 == "o" or b:sub(-2) == "ch" or b:sub(-2) == "sh") and findWord(b) then return b end
+  end
   if #en > 3 and en:sub(-1) == "s" and en:sub(-2) ~= "ss" then b = en:sub(1, -2); if findWord(b) then return b end end
   return en
+end
+
+local compBase  -- forward declaration; defined below (wordZh consults it)
+
+-- dictionary glosses sometimes carry usage notes in full-width
+-- parentheses (arrive -> 到达（大地方）): the note is not translation
+local function cleanZh(z)
+  if not z then return z end
+  return (z:gsub("（.-）", ""))
 end
 
 local function wordZh(en)
   if not en then return nil end
   if en == "swim" then return "游泳" end
+  if en == "let" then return "让" end
   if ALIAS_ZH[en] then return ALIAS_ZH[en] end
+  if en == "bored" then return "无聊" end
+  local cbW = nil
+  if en ~= "best" and en ~= "better" and en ~= "worst" and en ~= "worse" then cbW = compBase(en) end
+  if cbW and ADJ[cbW] then
+    local cw = findWord(cbW)
+    if cw then return cleanZh(cw.zh) end
+  end
   local w = findWord(en)
-  if w then return w.zh end
+  if w then return cleanZh(w.zh) end
   local st = stemOf(en)
   if st then
     if st == "swim" then return "游泳" end
     local w2 = findWord(st)
-    if w2 then return w2.zh else return nil end
+    if w2 then return cleanZh(w2.zh) else return nil end
   end
   local bf = baseForm(en)
   if bf and bf ~= en then
     if bf == "swim" then return "游泳" end
     local w3 = findWord(bf)
-    if w3 then return w3.zh end
+    if w3 then return cleanZh(w3.zh) end
   end
   return nil
 end
@@ -367,6 +410,8 @@ local function nounZh(en)
 end
 
 local function measureOf(noun)
+  if noun == "day" or noun == "days" or noun == "minute" or noun == "minutes" then return "" end
+  if noun == "class" or noun == "classes" then return "节" end
   if noun ~= nil and MEASURE[noun] then return MEASURE[noun] end
   local mst = stemOf(noun)
   if mst and MEASURE[mst] then return MEASURE[mst] end
@@ -379,7 +424,7 @@ local function adjCore(zh)
   return strip_de(zh)
 end
 
-local function compBase(w)
+compBase = function(w)
   if w == "best" or w == "better" then return "good" end
   if w == "worst" or w == "worse" then return "bad" end
   local s0 = nil
@@ -406,16 +451,36 @@ end
 -- object-control rule in translateVP and the ticket-to guard in translateNP
 -- both consult it; it was originally declared next to findClauseSplit.
 local CLAUSE_VERB = {}
-for _, w in ipairs(split_str("go come like want need have has do does did get make take see know think say tell give send show pass hand bring play read write eat drink sleep work study live love help buy run walk sing dance look watch listen speak talk feel try ask start stop wait hope learn teach remember forget understand believe agree laugh cry smile find open close sit stand fall grow happen use call put mean turn hear follow add win reach begin move lose hold arrive leave stay meet rest jump swim fly drive ride climb choose keep seem thank visit travel cook draw clean wash carry receive pay cost spend save borrow lend return pick throw catch hit kick build break fix", " ")) do
+for _, w in ipairs(split_str("go come like want need have has do does did get make take see know think say tell give send show pass hand bring play read write eat drink sleep work study live love help buy run walk sing dance look watch listen speak talk feel try ask start stop wait hope learn teach remember forget understand believe agree laugh cry smile find open close sit stand fall grow happen use call put mean turn hear follow add win reach begin move lose hold arrive leave stay meet rest jump swim fly drive ride climb choose keep seem thank visit travel cook draw clean wash carry receive pay cost spend save borrow lend return pick throw catch hit kick build break fix rain snow let", " ")) do
   CLAUSE_VERB[w] = 1
 end
 
+-- stem of an -ing form even when the -ing form is itself a lexicon word
+-- (writing is a noun entry, but be writing is progressive) — mirrors JS
+local function ingBase(en)
+  if not en or #en <= 4 or en:sub(-3) ~= "ing" then return nil end
+  local stem = en:sub(1, -4)
+  local cands = { stem, stem .. "e" }
+  if #stem > 2 and stem:sub(-1) == stem:sub(-2, -2) then cands[#cands + 1] = stem:sub(1, -2) end
+  local ING_AL = { swimm = "swim", runn = "run", sitt = "sit", gett = "get", putt = "put", mak = "make", tak = "take", writ = "write", danc = "dance", com = "come" }
+  if ING_AL[stem] then cands[#cands + 1] = ING_AL[stem] end
+  for _, c in ipairs(cands) do if findWord(c) or CLAUSE_VERB[c] then return c end end
+  return nil
+end
+
 local translateNP  -- forward declaration (recursive)
+-- suffix for a place already translated: none when it ends in a
+-- postposition of its own （房子前面 never takes 里 on top)
+local function sufFor(prep, lastTok, zh)
+  if zh:sub(-6) == "前面" or zh:sub(-6) == "后面" or zh:sub(-6) == "旁边" or zh:sub(-6) == "附近" or zh:sub(-6) == "左边" or zh:sub(-6) == "右边" then return "" end
+  return locSuffix(prep, lastTok)
+end
 locNP = function(prep, toks)
   if #toks == 0 then return "" end
   local zh = translateNP(toks)
-  if nz(zh) then return zh .. locSuffix(prep, toks[#toks]) end
-  return ""
+  if not nz(zh) then return "" end
+  if zh:sub(-6) == "前面" or zh:sub(-6) == "后面" or zh:sub(-6) == "旁边" or zh:sub(-6) == "附近" or zh:sub(-6) == "左边" or zh:sub(-6) == "右边" then return zh end
+  return zh .. locSuffix(prep, toks[#toks])
 end
 translateNP = function(tokens)
   if #tokens == 0 then return "" end
@@ -427,6 +492,9 @@ translateNP = function(tokens)
     if tokens[1] == "anyone" or tokens[1] == "anybody" then return "任何人" end
     if tokens[1] == "nobody" then return "没有人" end
     if tokens[1] == "another" then return "另一个" end
+    -- a lone unknown word in noun position is most often an unknown name:
+    -- keep it in Latin letters instead of dropping it silently
+    if not wordZh(tokens[1]) and not DROPW[tokens[1]] and not BE[tokens[1]] and not MODAL[tokens[1]] and tokens[1] ~= "poss" and not isAnyPrefix(tokens[1]) then return tokens[1] end
     -- a lone object pronoun keeps its object form: help her is
     -- 帮助她, never 帮助她的 (the possessive reading is for her + noun)
     local t1 = tokens[1]
@@ -438,9 +506,38 @@ translateNP = function(tokens)
   if tokens[1] == "lots" and tokens[2] == "of" then
     return "很多" .. translateNP(js_slice(tokens, 2))
   end
+  -- quantifier + of: both of my parents -> 我的父母都 (the of-rule
+  -- below would flip these into 我的父母的两个都 word salad)
+  if tokens[1] == "both" and tokens[2] == "of" then return translateNP(js_slice(tokens, 2)) .. "都" end
+  if tokens[1] == "all" and tokens[2] == "of" then return translateNP(js_slice(tokens, 2)) .. "都" end
+  if tokens[1] == "all" and tokens[2] ~= "day" and tokens[2] ~= "night" then return "所有" .. translateNP(js_slice(tokens, 1)) end
+  if tokens[1] == "each" and tokens[2] == "of" then
+    local eRest = js_slice(tokens, 2)
+    if #eRest == 1 and PRON[eRest[1]] then return PRON[eRest[1]] .. "每个人" end
+    return "每个" .. translateNP(eRest)
+  end
+  if tokens[1] == "none" and tokens[2] == "of" then
+    local nRest = js_slice(tokens, 2)
+    if #nRest == 1 and PRON[nRest[1]] then return PRON[nRest[1]] .. "中没有一个" end
+    return "没有一个" .. translateNP(nRest)
+  end
+  if tokens[1] == "one" and tokens[2] == "of" then
+    local oRest2 = js_slice(tokens, 2)
+    local oZh2 = translateNP(oRest2)
+    local oHead2 = nounZh(oRest2[#oRest2])
+    if POSS[oRest2[1]] and nz(oHead2) and oZh2:sub(-#oHead2) == oHead2 then
+      return oZh2:sub(1, #oZh2 - #oHead2) .. "一个" .. oHead2
+    end
+    return oZh2 .. "中的一个"
+  end
+  if tokens[1] == "a" and tokens[2] == "few" then return "一些" .. translateNP(js_slice(tokens, 2)) end
+  if tokens[1] == "a" and tokens[2] == "little" then return "一点" .. translateNP(js_slice(tokens, 2)) end
+  if tokens[1] == "half" and (tokens[2] == "a" or tokens[2] == "an") and nz(nounZh(tokens[3])) then
+    return "半" .. measureOf(tokens[3]) .. nounZh(tokens[3]) .. (#tokens > 3 and translateNP(js_slice(tokens, 3)) or "")
+  end
   -- noun + to + place -> place becomes a pre-modifier
   for tix = 1, #tokens - 2 do  -- JS: tix from 1 while tix + 1 < tokens.length
-    if tokens[tix + 1] == "to" and nz(nounZh(tokens[tix])) and nz(nounZh(tokens[tix + 2]))
+    if tokens[tix + 1] == "to" and nz(nounZh(tokens[tix])) and not CLAUSE_VERB[baseForm(tokens[tix])] and nz(nounZh(tokens[tix + 2]))
        and not CLAUSE_VERB[baseForm(tokens[tix + 2])]
        and not BE[tokens[tix + 2]] and not MODAL[tokens[tix + 2]] then
       local headZhT = translateNP(js_slice(tokens, 0, tix))
@@ -448,6 +545,19 @@ translateNP = function(tokens)
       local p = last_index_of(headZhT, hnZh)
       if p then
         return headZhT:sub(1, p - 1) .. "去" .. translateNP(js_slice(tokens, tix + 1)) .. "的" .. headZhT:sub(p)
+      end
+    end
+  end
+  -- noun + of + owner -> owner的 + noun (container nouns exempt: a cup of tea)
+  for ofx = 1, #tokens - 2 do  -- JS: ofx (0-based) from 1 while ofx + 1 < length; tokens[ofx + 1] is the JS tokens[ofx]
+    if tokens[ofx + 1] == "of" and nz(nounZh(tokens[ofx])) then
+      local badHead = { cup = 1, glass = 1, bottle = 1, piece = 1, sheet = 1, box = 1, bag = 1, bowl = 1, plate = 1, one = 1 }
+      if not badHead[tokens[ofx]] then
+        -- in front of X -> X前面 (no 的, and no locative suffix later)
+        if tokens[ofx] == "front" then return translateNP(js_slice(tokens, ofx + 1)) .. "前面" end
+        local ofHead = translateNP(js_slice(tokens, 0, ofx))
+        local ofOwner = translateNP(js_slice(tokens, ofx + 1))
+        if nz(ofHead) and nz(ofOwner) then return ofOwner .. "的" .. ofHead end
       end
     end
   end
@@ -463,6 +573,9 @@ translateNP = function(tokens)
       local lPlace = locNP(tokens[lpx + 1], js_slice(tokens, lpx + 1))
       if nz(lHead) and nz(lPlace) then return lPlace .. "的" .. lHead end
     end
+  end
+  if tokens[1] == "each" and tokens[2] == "other" then
+    return "彼此" .. (#tokens > 2 and translateNP(js_slice(tokens, 2)) or "")
   end
   local out = ""
   local i = 0  -- 0-based, mirrors JS loop variable
@@ -485,7 +598,11 @@ translateNP = function(tokens)
       end
     end
     if not handled then
-      if (t == "a" or t == "an") and i + 2 < #tokens and isAdjWord(tokens[i + 2])
+      if (t == "a" or t == "an") and compBase(tokens[i + 2]) and tokens[i + 3] == "one" then
+        -- a bigger one -> 一个大一点的 (one is a pronoun here, not 一)
+        out = out .. "一个" .. adjCore(wordZh(compBase(tokens[i + 2])) or "") .. "一点的"
+        adv = 3
+      elseif (t == "a" or t == "an") and i + 2 < #tokens and isAdjWord(tokens[i + 2])
          and nz(nounZh(tokens[i + 3])) and not BE[tokens[i + 2]] then
         out = out .. "一" .. measureOf(tokens[i + 3]) .. adjCore(wordZh(tokens[i + 2])) .. nounZh(tokens[i + 3])
         adv = 3
@@ -500,8 +617,29 @@ translateNP = function(tokens)
         end
       elseif t == "another" and i + 1 < #tokens and nz(nounZh(tokens[i + 2])) then
         local an2 = tokens[i + 2]
-        out = out .. "另一" .. measureOf(an2) .. nounZh(an2)
+        -- another cup of tea -> 另一杯茶 (container + of, like a cup of)
+        if tokens[i + 3] == "of" and tokens[i + 4] ~= nil and nz(nounZh(tokens[i + 4])) then
+          out = out .. "另一" .. measureOf(an2) .. nounZh(tokens[i + 4])
+          adv = 4
+        else
+          out = out .. "另一" .. measureOf(an2) .. nounZh(an2)
+          adv = 2
+        end
+      elseif t == "post" and tokens[i + 2] == "office" then
+        out = out .. "邮局"
         adv = 2
+      elseif NUMW[t] and (tokens[i + 2] == "hundred" or tokens[i + 2] == "thousand") then
+        out = out .. NUMW[t] .. (tokens[i + 2] == "hundred" and "百" or "千")
+        adv = 2
+      elseif t == "yuan" then
+        out = out .. "元"
+      elseif (t == "cup" or t == "glass" or t == "bottle" or t == "box" or t == "bag" or t == "bowl" or t == "plate" or t == "piece" or t == "sheet")
+             and tokens[i + 2] == "of" and tokens[i + 3] ~= nil and nz(nounZh(tokens[i + 3])) then
+        -- bare container + of: cup of tea -> 杯茶 (measure + content)
+        out = out .. measureOf(t) .. nounZh(tokens[i + 3])
+        adv = 3
+      elseif t == "other" and i + 1 < #tokens and nz(nounZh(tokens[i + 2])) then
+        out = out .. "其他"
       elseif t == "one" and not (tokens[i + 2] ~= nil and nz(nounZh(tokens[i + 2]))
              and not BE[tokens[i + 2]] and not MODAL[tokens[i + 2]]) then
         out = out .. "一个"
@@ -533,6 +671,60 @@ translateNP = function(tokens)
         out = out .. "任何人"
       elseif t == "nobody" then
         out = out .. "没有人"
+      elseif t == "poss" then
+        -- possessive marker from 's / s': append 的 to the owner so far
+        if out ~= "" and out:sub(-3) ~= "的" then out = out .. "的" end
+      elseif not nounZh(t) and tokens[i + 2] == "poss" then
+        -- unknown owner in front of the marker is a name: keep it as-is
+        out = out .. t
+      elseif t == "each" and tokens[i + 2] == "other" then
+        out = out .. "彼此"
+        adv = 2
+      elseif (t == "first" or t == "second" or t == "third") and tokens[i + 2] == "floor" then
+        out = out .. ({ first = "一楼", second = "二楼", third = "三楼" })[t]
+        adv = 2
+      elseif t == "with" and i + 1 < #tokens then
+        local wRest = js_slice(tokens, i + 1)
+        local wHead = wRest[1]
+        local wPerson = PRON[wHead] or POSS[wHead] or KINSHIP[wHead] or ALIAS_ZH[wHead]
+        if not wPerson then
+          for _, pw in ipairs({ "friend", "friends", "family", "teacher", "brother", "sister", "mother", "father", "parents", "classmate", "classmates", "me", "him", "her", "us", "them" }) do
+            if wHead == pw then wPerson = true break end
+          end
+        end
+        if wPerson then
+          out = out .. "和" .. translateNP(wRest) .. "一起"
+          adv = #tokens - i
+        else
+          local wTool = wRest[#wRest]
+          local isTool = false
+          for _, tw in ipairs({ "pen", "pencil", "brush", "hand", "hands", "computer", "phone", "knife", "chopsticks", "spoon", "keyboard", "mouse", "scissors", "stick" }) do
+            if wTool == tw then isTool = true break end
+          end
+          if isTool then
+            out = out .. "用" .. translateNP(wRest)
+            adv = #tokens - i
+          else
+            local z2 = nounZh(t)
+            if z2 then out = out .. adjCore(z2) end
+          end
+        end
+      elseif t == "for" and i + 1 < #tokens then
+        local fRest = js_slice(tokens, i + 1)
+        local fHead = fRest[1]
+        local fPerson = POSS[fHead] or KINSHIP[fHead]
+        if not fPerson then
+          for _, pw in ipairs({ "me", "you", "him", "her", "us", "them" }) do
+            if fHead == pw then fPerson = true break end
+          end
+        end
+        if fPerson then
+          out = out .. "给" .. translateNP(fRest)
+          adv = #tokens - i
+        else
+          local z3 = nounZh(t)
+          if z3 then out = out .. z3 end
+        end
       else
         local z = nounZh(t)
         if z then
@@ -563,6 +755,25 @@ translateVP = function(tokens)
       if ADV_TAIL[atk] then return ADV_TAIL[atk] .. translateVP(js_slice(tokens, 0, #tokens - atn)) end
     end
   end
+  -- verb + and + verb shares one subject: come and play -> 来玩
+  if #tokens >= 3 and tokens[2] == "and" and CLAUSE_VERB[baseForm(tokens[3])] then
+    return translateVP({ tokens[1] }) .. translateVP(js_slice(tokens, 2))
+  end
+  -- VP + object + and + VP: finished her homework and went to bed
+  -- -> 做完作业上床睡觉 (the and glued the second VP into the NP)
+  for avp = 2, #tokens - 2 do  -- 0-based avp
+    if tokens[avp + 1] == "and" and CLAUSE_VERB[baseForm(tokens[avp + 2])]
+       and tokens[avp + 2]:sub(-3) ~= "ing" and tokens[avp]:sub(-3) ~= "ing"
+       and tokens[avp] ~= "a" and tokens[avp] ~= "an" and tokens[avp] ~= "the" and not POSS[tokens[avp]] then
+      return translateVP(js_slice(tokens, 0, avp)) .. translateVP(js_slice(tokens, avp + 1))
+    end
+  end
+  -- adverb hard after a study/work verb fronts as 努力 (study hard -> 努力学习)
+  if #tokens >= 2 and tokens[#tokens] == "hard" then
+    for _, hv in ipairs({ "study", "work", "learn", "practice", "read", "write", "train", "try" }) do
+      if baseForm(tokens[1]) == hv then return "努力" .. translateVP(js_slice(tokens, 0, #tokens - 1)) end
+    end
+  end
   -- object control: help / ask / tell sb (to) do sth -> verb + person + VP
   -- (mirrors engine_core.js; must run before the phrase-prefix rule below,
   -- because "help me" is a phrase entry that would otherwise swallow the
@@ -578,7 +789,8 @@ translateVP = function(tokens)
     if cTi >= 1 and cTi + 1 < #ctlRest and CLAUSE_VERB[baseForm(ctlRest[cTi + 2])] then
       local cNpA = ctlNP(js_slice(ctlRest, 0, cTi))
       local cVpA = translateVP(js_slice(ctlRest, cTi + 1))
-      if nz(cNpA) and nz(cVpA) then return (wordZh(tokens[1]) or "") .. cNpA .. cVpA end
+      -- ask sb to do is a request, not a question: 让, not 问
+      if nz(cNpA) and nz(cVpA) then return (ctlVerb == "ask" and "让" or (wordZh(tokens[1]) or "")) .. cNpA .. cVpA end
     end
     for cBi = 1, #ctlRest - 1 do
       if CLAUSE_VERB[baseForm(ctlRest[cBi + 1])] then
@@ -591,6 +803,23 @@ translateVP = function(tokens)
         break
       end
     end
+  end
+  -- causative make / let + person + verb/adjective -> 让…:
+  -- made me do -> 让我做, make me happy -> 让我开心 (make's
+  -- dictionary gloss 制作 produced 制作我难过 before)
+  local mkBase = baseForm(tokens[1])
+  if (mkBase == "make" or mkBase == "let") and #tokens >= 3 and PRON[tokens[2]] then
+    local mkRest = js_slice(tokens, 2)
+    if mkRest[1] == "to" then mkRest = js_slice(mkRest, 1) end
+    if #mkRest == 1 and isAdjWord(mkRest[1]) then return "让" .. PRON[tokens[2]] .. adjCore(wordZh(mkRest[1]) or "") end
+    if #mkRest >= 1 and CLAUSE_VERB[baseForm(mkRest[1])] then return "让" .. PRON[tokens[2]] .. translateVP(mkRest) end
+  end
+  -- verb + comparative adverb + than: sings better than me ->
+  -- 唱歌比我好 (faster's own entry gloss is the verb 加快)
+  local thVp = js_indexOf(tokens, "than")
+  if thVp == 2 and compBase(tokens[2]) then
+    local thCb = compBase(tokens[2])
+    return translateVP({ tokens[1] }) .. "比" .. translateNP(js_slice(tokens, 3)) .. adjCore(wordZh(thCb) or "")
   end
   local key = js_join(tokens, " ")
   -- 'see you' as a VP complement is literal 看见你; the farewell
@@ -627,6 +856,9 @@ translateVP = function(tokens)
   local v = tokens[1]
   local vs = IRREG[v] or baseForm(v)
   local rest = js_slice(tokens, 1)
+  -- verb + outside: the place word fronts (playing outside ->
+  -- 在外面玩), it is not the verb's object
+  if #rest == 1 and rest[1] == "outside" then return "在外面" .. (wordZh(v) or "") end
   if vs == "speak" and #rest > 0 then
     local lg = {}
     for _, t in ipairs(rest) do if not DROPW[t] then lg[#lg + 1] = t end end
@@ -637,7 +869,19 @@ translateVP = function(tokens)
     for _, t in ipairs(rest) do if not DROPW[t] then rd[#rd + 1] = t end end
     if #rd == 1 and (rd[1] == "book" or rd[1] == "books") then return "读书" end
   end
+  if vs == "cook" and #rest > 0 then
+    local ck = {}
+    for _, t in ipairs(rest) do if not DROPW[t] then ck[#ck + 1] = t end end
+    if #ck == 1 and (ck[1] == "dinner" or ck[1] == "lunch" or ck[1] == "breakfast" or ck[1] == "supper") then
+      return "做" .. nounZh(ck[1])
+    end
+  end
+  if vs == "grow" and rest[1] == "up" then
+    return "长大" .. (#rest > 1 and translateNP(js_slice(rest, 1)) or "")
+  end
   if vs == "wait" and rest[1] == "for" then return "等" .. translateNP(js_slice(rest, 1)) end
+  if vs == "live" and rest[1] == "in" then return "住在" .. translateNP(js_slice(rest, 1)) end
+  if vs == "call" and #rest == 1 and PRON[rest[1]] then return "给" .. PRON[rest[1]] .. "打电话" end
   if vs == "come" and #rest == 1 then
     local dirMap = { ["in"] = "进来", out = "出来", back = "回来" }
     if dirMap[rest[1]] then return dirMap[rest[1]] end
@@ -651,6 +895,30 @@ translateVP = function(tokens)
   if vs == "have" or vs == "has" then
     local hm = { ["a cold"] = "感冒了", ["a fever"] = "发烧了", ["a headache"] = "头疼", ["a toothache"] = "牙疼", ["a stomachache"] = "肚子疼" }
     if hm[js_join(rest, " ")] then return hm[js_join(rest, " ")] end
+    -- have + school subject = 有X课 (we have english -> 我们有英语课)
+    if #rest == 1 then
+      for _, sb in ipairs({ "english", "math", "maths", "chinese", "physics", "chemistry", "biology", "history", "geography", "music", "art", "science" }) do
+        if rest[1] == sb then return "有" .. (wordZh(sb) or "") .. "课" end
+      end
+    end
+  end
+  if vs == "play" and rest[1] == "with" and #rest >= 2 then
+    local pwRest = js_slice(rest, 1)
+    local pwHead = pwRest[1]
+    local pwPerson = PRON[pwHead] or POSS[pwHead] or KINSHIP[pwHead]
+    if not pwPerson then
+      for _, pw in ipairs({ "me", "him", "her", "us", "them", "friend", "friends" }) do
+        if pwHead == pw then pwPerson = true break end
+      end
+    end
+    if pwPerson then return "和" .. translateNP(pwRest) .. "一起玩" end
+    return "玩" .. translateNP(pwRest)
+  end
+  if vs == "talk" and (rest[1] == "with" or rest[1] == "to") and #rest >= 2 then
+    return "和" .. translateNP(js_slice(rest, 1)) .. "交谈"
+  end
+  if vs == "agree" and rest[1] == "with" and #rest >= 2 then
+    return "同意" .. translateNP(js_slice(rest, 1)) .. "的看法"
   end
   if vs == "play" and #rest > 0 then
     local objToks = {}
@@ -689,7 +957,9 @@ translateVP = function(tokens)
           if oIt then return "把它给" .. dPerson else return "给" .. pastLe .. dPerson .. oZh end
         end
         if vs == "send" then
-          if oIt then return "把它寄给" .. dPerson else return "给" .. dPerson .. "寄" .. oZh end
+          if oIt then return "把它寄给" .. dPerson end
+          local sdMsg = dObj[#dObj] == "message" or dObj[#dObj] == "messages"
+          return "给" .. dPerson .. (sdMsg and "发" or "寄") .. oZh
         end
         if vs == "show" then
           if oIt then return "把它给" .. dPerson .. "看" else return "给" .. dPerson .. "看" .. oZh end
@@ -705,6 +975,33 @@ translateVP = function(tokens)
     end
   end
   if vs == "watch" then return "看" .. translateNP(rest) end
+  if vs == "smoke" then
+    if #rest == 1 and (rest[1] == "here" or rest[1] == "there") then
+      return (rest[1] == "here" and "在这儿" or "在那儿") .. "抽烟"
+    end
+    return "抽烟" .. (#rest > 0 and translateNP(rest) or "")
+  end
+  if vs == "rain" then return "下雨" end
+  if vs == "snow" then return "下雪" end
+  if vs == "get" and #rest == 1 and (rest[1] == "here" or rest[1] == "there") then
+    return rest[1] == "here" and "到这儿" or "到那儿"
+  end
+  -- try it on -> 试穿它 (the on is a phrasal particle, not 在…上)
+  if vs == "try" and #rest >= 2 and rest[#rest] == "on" then
+    return "试穿" .. translateNP(js_slice(rest, 0, #rest - 1))
+  end
+  -- feel + adjective -> 觉得… (feel's gloss 感觉 + NP gave 感觉生病的)
+  if vs == "feel" and #rest == 1 and isAdjWord(rest[1]) then
+    return "觉得" .. (adjCore(wordZh(rest[1])) or "")
+  end
+  -- fail an exam -> 没通过考试 (fail's gloss 失败 is intransitive)
+  if vs == "fail" and (js_indexOf(rest, "exam") >= 0 or js_indexOf(rest, "test") >= 0) then
+    return "没通过" .. translateNP(rest)
+  end
+  -- hurt: a lone hurt after a body-part subject is 疼; with an
+  -- object it is 弄伤 (its gloss 受伤的 is an adjective)
+  if vs == "hurt" and #rest == 0 then return "疼" end
+  if vs == "hurt" then return "弄伤" .. translateNP(rest) end
   -- pass an exam / pass (the test) -> 通过; the bank gloss 经过 is
   -- for physical passing, which the phrase entries cover (pass by)
   if vs == "pass" and (#rest == 0 or js_indexOf(rest, "test") >= 0 or js_indexOf(rest, "exam") >= 0) then
@@ -721,6 +1018,7 @@ translateVP = function(tokens)
   if vs == "go" or vs == "come" or (vs == "get" and rest[1] == "to") then
     local r2 = rest
     if r2[1] == "to" then r2 = js_slice(r2, 1) end
+    if vs == "go" and #r2 == 1 and r2[1] == "bed" then return "上床睡觉" end
     local dirZh = (vs == "go") and "去" or ((vs == "come") and "来" or "到")
     if #r2 == 0 then return dirZh end
     return dirZh .. translateNP(r2)
@@ -746,6 +1044,16 @@ translateVP = function(tokens)
   -- verb + here/there: the place fronts (wait here -> 在这儿等)
   if #rest == 1 and (rest[1] == "here" or rest[1] == "there") then
     return (rest[1] == "here" and "在这儿" or "在那儿") .. vz
+  end
+  if #rest == 1 and rest[1] == "outside" then return "在外面" .. vz end
+  -- verb + object + from + place: the source fronts in Chinese
+  -- (borrowed a book from the library -> 从图书馆借一本书)
+  for frp = 1, #rest - 2 do  -- 0-based frp
+    if rest[frp + 1] == "from" then
+      local frObj = translateNP(js_slice(rest, 0, frp))
+      local frPlace = translateNP(js_slice(rest, frp + 1))
+      if nz(frObj) and nz(frPlace) then return "从" .. frPlace .. vz .. frObj end
+    end
   end
   -- verb-object compounds: when the verb's Chinese already ends with the
   -- object's head noun （读书 + 一本书， 唱歌 + 一首歌）, a bare determiner/
@@ -818,6 +1126,27 @@ local function extractTime(tokens)
     end
     if found then k = 1 else k = k + 1 end  -- JS restarts the key scan (k = -1; break)
   end
+  -- in ten minutes (future) -> 十分钟后; three days ago -> 三天前
+  local DUR_UNIT = { minutes = "分钟", hours = "小时", days = "天", weeks = "周" }
+  for di2 = 0, #tokens - 3 do
+    if tokens[di2 + 1] == "in" and NUMW[tokens[di2 + 2]] and DUR_UNIT[tokens[di2 + 3]] then
+      dayParts[#dayParts + 1] = (tokens[di2 + 2] == "two" and "两" or NUMW[tokens[di2 + 2]]) .. DUR_UNIT[tokens[di2 + 3]] .. "后"
+      js_splice(tokens, di2, 3)
+      break
+    end
+  end
+  for ag = 0, #tokens - 3 do
+    if NUMW[tokens[ag + 1]] and DUR_UNIT[tokens[ag + 2]] and tokens[ag + 3] == "ago" then
+      dayParts[#dayParts + 1] = (tokens[ag + 1] == "two" and "两" or NUMW[tokens[ag + 1]]) .. DUR_UNIT[tokens[ag + 2]] .. "前"
+      js_splice(tokens, ag, 3)
+      break
+    end
+    if (tokens[ag + 1] == "a" or tokens[ag + 1] == "an") and DUR_UNIT[tokens[ag + 2]] and tokens[ag + 3] == "ago" then
+      dayParts[#dayParts + 1] = "一" .. DUR_UNIT[tokens[ag + 2]] .. "前"
+      js_splice(tokens, ag, 3)
+      break
+    end
+  end
   return table.concat(dayParts) .. table.concat(clockParts)
 end
 
@@ -857,7 +1186,7 @@ translateClause = function(tokens, subjHint)
       break
     end
   end
-  local IMP = { book = 1, take = 1, watch = 1, open = 1, close = 1, turn = 1, give = 1, show = 1, tell = 1, call = 1, help = 1, look = 1, listen = 1, bring = 1, catch = 1, buy = 1, sell = 1, read = 1, write = 1, send = 1, pass = 1, hand = 1, teach = 1, put = 1, ask = 1, stand = 1, sit = 1, come = 1, go = 1, wait = 1, stop = 1, try = 1, remember = 1, follow = 1, hurry = 1, get = 1, leave = 1, keep = 1 }
+  local IMP = { book = 1, take = 1, watch = 1, open = 1, close = 1, turn = 1, give = 1, show = 1, tell = 1, call = 1, help = 1, look = 1, listen = 1, bring = 1, catch = 1, buy = 1, sell = 1, read = 1, write = 1, send = 1, pass = 1, hand = 1, teach = 1, put = 1, ask = 1, stand = 1, sit = 1, come = 1, go = 1, wait = 1, stop = 1, try = 1, remember = 1, follow = 1, hurry = 1, get = 1, leave = 1, keep = 1, talk = 1, sing = 1, dance = 1, play = 1, swim = 1, jump = 1, make = 1 }
   if IMP[tokens[1]] and #tokens > 1 and not BE[tokens[2]] and not MODAL[tokens[2]] then
     return timeZh .. translateVP(tokens)
   end
@@ -883,7 +1212,7 @@ translateClause = function(tokens, subjHint)
         if LOC_PREP[tnRest[tnp + 1]] then
           local tnPlace = translateNP(js_slice(tnRest, tnp + 1))
           if nz(tnPlace) then
-            return tnPlace .. locSuffix(tnRest[tnp + 1], tnRest[#tnRest]) .. "没有" .. translateNP(js_slice(tnRest, 0, tnp))
+            return tnPlace .. sufFor(tnRest[tnp + 1], tnRest[#tnRest], tnPlace) .. "没有" .. translateNP(js_slice(tnRest, 0, tnp))
           end
         end
       end
@@ -893,13 +1222,35 @@ translateClause = function(tokens, subjHint)
       local prep = tbRest[tbp + 1]
       if LOC_PREP[prep] then
         local tbPlace = translateNP(js_slice(tbRest, tbp + 1))
-        local tbSuffix = locSuffix(prep, tbRest[#tbRest])
+        local tbSuffix = sufFor(prep, tbRest[#tbRest], tbPlace)
         if nz(tbPlace) then
           return tbPlace .. tbSuffix .. "有" .. translateNP(js_slice(tbRest, 0, tbp))
         end
       end
     end
     return "有" .. translateNP(tbRest)
+  end
+  -- there will be -> 将有 (will is a modal, the be-branch above
+  -- never sees it); there used to be -> 以前有
+  if tokens[1] == "there" and tokens[2] == "will" and tokens[3] == "be" then
+    local wbRest = js_slice(tokens, 3)
+    for wbp = 1, #wbRest - 1 do  -- 0-based wbp from 1
+      local wprep = wbRest[wbp + 1]
+      if LOC_PREP[wprep] then
+        local wbPlace = translateNP(js_slice(wbRest, wbp + 1))
+        if nz(wbPlace) then
+          return timeZh .. wbPlace .. sufFor(wprep, wbRest[#wbRest], wbPlace) .. "将有" .. translateNP(js_slice(wbRest, 0, wbp))
+        end
+      end
+    end
+    return timeZh .. "将有" .. translateNP(wbRest)
+  end
+  if tokens[1] == "there" and tokens[2] == "used" and tokens[3] == "to" and tokens[4] == "be" then
+    local ubRest = js_slice(tokens, 4)
+    local ubPlace = ""
+    if ubRest[#ubRest] == "here" then ubPlace = "这儿"; ubRest = js_slice(ubRest, 0, #ubRest - 1) end
+    if ubRest[#ubRest] == "there" then ubPlace = "那儿"; ubRest = js_slice(ubRest, 0, #ubRest - 1) end
+    return "以前" .. (ubPlace ~= "" and (ubPlace .. "有") or "有") .. translateNP(ubRest)
   end
   -- subject
   local subj, i, subjNoun = "", 0, ""
@@ -918,13 +1269,58 @@ translateClause = function(tokens, subjHint)
        and (BE[tokens[dj0 + 2]] or MODAL[tokens[dj0 + 2]] or nz(wordZh(tokens[dj0 + 2]))) then
       detSubjEnd = dj0
     end
+    -- compound-noun subject: the post office is … — the loose
+    -- wordZh check above stops at post (a "noun"), but the head
+    -- is the compound post office; extend one noun further when
+    -- a predicate follows it
+    if detSubjEnd >= 0 and tokens[detSubjEnd + 2] ~= nil
+       and not BE[tokens[detSubjEnd + 2]] and not MODAL[tokens[detSubjEnd + 2]]
+       and nz(nounZh(tokens[detSubjEnd + 2]))
+       and (BE[tokens[detSubjEnd + 3]] or MODAL[tokens[detSubjEnd + 3]]) then
+      detSubjEnd = detSubjEnd + 1
+    end
+  end
+  -- possessive subject: X's + (adj) + noun up front (tom's book is …)
+  local possIdx = js_indexOf(tokens, "poss")
+  local possSubjEnd = -1
+  if possIdx >= 1 and possIdx <= 4 then
+    local ph = possIdx + 1  -- 0-based head-noun index
+    while ph + 1 < #tokens and isAdjWord(tokens[ph + 1]) and nz(nounZh(tokens[ph + 2])) do ph = ph + 1 end
+    if tokens[ph + 1] ~= nil and nz(nounZh(tokens[ph + 1]))
+       and (ph + 1 >= #tokens or BE[tokens[ph + 2]] or MODAL[tokens[ph + 2]] or nz(wordZh(tokens[ph + 2]))) then
+      possSubjEnd = ph
+    end
   end
   if subjFromTime ~= "" then
     subj = subjFromTime; i = 0
+  elseif possSubjEnd > 0 then
+    subj = translateNP(js_slice(tokens, 0, possSubjEnd + 1)); subjNoun = tokens[possSubjEnd + 1]; i = possSubjEnd + 1
   elseif tokens[1] == "no" and tokens[2] == "one" then
     subj = "没有人"; i = 2
   elseif INDEF_SUBJ[tokens[1]] then
     subj = INDEF_SUBJ[tokens[1]]; i = 1
+  elseif (tokens[1] == "a" and tokens[2] == "lot" and tokens[3] == "of")
+      or (tokens[1] == "both" and tokens[2] == "of")
+      or (tokens[1] == "all" and tokens[2] == "of")
+      or (tokens[1] == "all" and tokens[2] == "the")
+      or (tokens[1] == "each" and tokens[2] == "of")
+      or (tokens[1] == "none" and tokens[2] == "of")
+      or (tokens[1] == "one" and tokens[2] == "of") then
+    -- quantifier-phrase subject: scan to the predicate, the whole
+    -- phrase is the subject (a lot of students like music)
+    local qFrom = ((tokens[1] == "a" or tokens[2] == "the") and 3 or 2)
+    if tokens[1] == "all" and tokens[2] == "the" then qFrom = 2 end
+    local qEnd = -1
+    for qj = qFrom, #tokens - 1 do  -- 0-based qj
+      local qt = tokens[qj + 1]
+      if BE[qt] or MODAL[qt] then qEnd = qj; break end
+      if qj > qFrom and CLAUSE_VERB[baseForm(qt)] and tokens[qj] ~= "of" and not LOC_PREP[tokens[qj]] then qEnd = qj; break end
+    end
+    if qEnd > qFrom then
+      subj = translateNP(js_slice(tokens, 0, qEnd)); subjNoun = tokens[qEnd]; i = qEnd
+    else
+      subj = translateNP(js_slice(tokens, 0, qFrom)); i = qFrom
+    end
   elseif tokens[1] == "each" then
     if tokens[2] ~= nil and nz(nounZh(tokens[2])) and (BE[tokens[3]] or MODAL[tokens[3]] or nz(wordZh(tokens[3]))) then
       subj = "每" .. measureOf(tokens[2]) .. nounZh(tokens[2]) .. "都"; i = 2
@@ -937,6 +1333,9 @@ translateClause = function(tokens, subjHint)
     else
       subj = "所有人"; i = 1
     end
+  elseif tokens[1] == "many" and tokens[2] ~= nil and nz(nounZh(tokens[2]))
+         and (BE[tokens[3]] or MODAL[tokens[3]] or nz(wordZh(tokens[3]))) then
+    subj = "许多" .. nounZh(tokens[2]); subjNoun = tokens[2]; i = 2
   elseif tokens[1] == "both" then
     if tokens[2] ~= nil and nz(nounZh(tokens[2])) and (BE[tokens[3]] or MODAL[tokens[3]] or nz(wordZh(tokens[3]))) then
       subj = "两个" .. nounZh(tokens[2]) .. "都"; i = 2
@@ -955,6 +1354,21 @@ translateClause = function(tokens, subjHint)
         if nz(sPlace) then subj = sPlace .. "的" .. subj; i = sj end
       end
     end
+    -- the color of the car is …: an of-phrase after the head noun
+    -- belongs to the subject (translateNP's of-rule flips it)
+    if tokens[i + 1] == "of" then
+      local oj = i + 1  -- 0-based scan
+      while oj < #tokens and not BE[tokens[oj + 1]] and not MODAL[tokens[oj + 1]] do oj = oj + 1 end
+      if oj < #tokens and oj > i + 1 and nz(nounZh(tokens[oj])) then
+        subj = translateNP(js_slice(tokens, 0, oj)); i = oj
+      elseif oj >= #tokens and oj > i + 1 then
+        subj = translateNP(js_slice(tokens, 0, oj)); i = oj
+      end
+    end
+  elseif POSS[tokens[1]] and tokens[2] ~= nil and (BE[tokens[3]] or MODAL[tokens[3]] or nz(wordZh(tokens[3]))) then
+    -- her doubles as object pronoun and possessive: possessive wins
+    -- when a noun + verb follow (her children were …)
+    subj = translateNP(js_slice(tokens, 0, 2)); subjNoun = tokens[2]; i = 2
   elseif PRON[tokens[1]] then
     subj = PRON[tokens[1]]; i = 1
   elseif POSS[tokens[1]] and tokens[2] ~= nil and (BE[tokens[3]] or MODAL[tokens[3]] or nz(wordZh(tokens[3]))) then
@@ -981,13 +1395,40 @@ translateClause = function(tokens, subjHint)
     if #rest == 2 and (rest[1] == "a" or rest[1] == "an") and PROFESSION[rest[2]] then
       return subj .. timeZh .. (neg and "不是" or "是") .. nounZh(rest[2])
     end
-    if #rest == 1 and (rest[1] == "ill" or rest[1] == "sick") then
+    -- be ill / sick -> 病了 (not 很病); a trailing PP (in bed)
+    -- is scene-setting and drops with the state reading
+    if rest[1] == "ill" or rest[1] == "sick" then
       return subj .. timeZh .. "病了"
     end
     if tokens[1] == "it" and #rest == 1 and rest[1] == "dark" then return "天黑了" end
     if tokens[1] == "it" and #rest == 1 and rest[1] == "late" then return "很晚了" end
     if tokens[1] == "it" and #rest == 1 and rest[1] == "raining" then return "下雨了" end
     if tokens[1] == "it" and #rest == 1 and rest[1] == "snowing" then return "下雪了" end
+    if tokens[1] == "it" and rest[1] == "raining" and #rest > 1 then
+      if js_indexOf(rest, "hard") >= 0 then return timeZh .. "下大雨" end
+      return "下雨了"
+    end
+    if tokens[1] == "it" and rest[1] == "snowing" and #rest > 1 then
+      if js_indexOf(rest, "hard") >= 0 then return timeZh .. "下大雪" end
+      return "下雪了"
+    end
+    -- a lone broken is a state （坏了）, not a passive event:
+    -- my phone is broken -> 我的手机坏了, never 被打破了
+    if #rest == 1 and rest[1] == "broken" then return subj .. timeZh .. "坏了" end
+    -- be used to + gerund -> 习惯 (PARTICIPLE would eat used first:
+    -- i am used to getting up -> 我是用的 was the old output)
+    if rest[1] == "used" and rest[2] == "to" and #rest >= 3 then
+      local utRest = js_slice(rest, 2)
+      local utBase = ingBase(utRest[1]) or baseForm(utRest[1])
+      if utBase ~= utRest[1] then
+        return subj .. timeZh .. "习惯" .. translateVP({ utBase, table.unpack(js_slice(utRest, 1)) })
+      end
+      return subj .. timeZh .. "习惯" .. translateNP(utRest)
+    end
+    -- it is time to VP -> 该VP了
+    if tokens[1] == "it" and rest[1] == "time" and rest[2] == "to" and #rest >= 3 then
+      return "该" .. translateVP(js_slice(rest, 2)) .. "了"
+    end
     if PARTICIPLE[rest[1]] then
       local pv = PARTICIPLE[rest[1]]
       local byIdx = js_indexOf(rest, "by")
@@ -1001,6 +1442,9 @@ translateClause = function(tokens, subjHint)
       end
       if pinIdx > 0 and rest[1] == "spoken" then
         return translateNP(js_slice(rest, pinIdx + 1)) .. "都" .. pv .. subj
+      end
+      if rest[1] == "made" and rest[2] == "of" and #rest >= 3 then
+        return subj .. timeZh .. "是" .. translateNP(js_slice(rest, 2)) .. "做的"
       end
       if PASS_DAMAGE[rest[1]] then return subj .. timeZh .. "被" .. pv .. "了" end
       local pinZh = ""
@@ -1067,6 +1511,52 @@ translateClause = function(tokens, subjHint)
       elseif moIn > 0 and mostRest[1] and nz(nounZh(mostRest[1])) then moNoun = nounZh(mostRest[1]) end
       return subj .. timeZh .. "是" .. moPlace .. "最" .. adjCore(wordZh(mostAdj) or "") .. "的" .. moNoun
     end
+    -- be + adjective + preposition set patterns (coverb fronts)
+    if rest[1] == "interested" and rest[2] == "in" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "感兴趣" end
+    if rest[1] == "famous" and rest[2] == "for" and #rest >= 3 then return subj .. timeZh .. "以" .. translateNP(js_slice(rest, 2)) .. "闻名" end
+    if rest[1] == "proud" and rest[2] == "of" and #rest >= 3 then return subj .. timeZh .. "为" .. translateNP(js_slice(rest, 2)) .. "感到骄傲" end
+    if rest[1] == "angry" and rest[2] == "with" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "生气" end
+    if rest[1] == "popular" and rest[2] == "with" and #rest >= 3 then return subj .. timeZh .. "受" .. translateNP(js_slice(rest, 2)) .. "欢迎" end
+    if rest[1] == "good" and rest[2] == "at" and #rest >= 3 then return subj .. timeZh .. "擅长" .. translateNP(js_slice(rest, 2)) end
+    if rest[1] == "good" and rest[2] == "for" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "有好处" end
+    if rest[1] == "bad" and rest[2] == "at" and #rest >= 3 then return subj .. timeZh .. "不擅长" .. translateNP(js_slice(rest, 2)) end
+    if rest[1] == "different" and rest[2] == "from" and #rest >= 3 then return subj .. timeZh .. "和" .. translateNP(js_slice(rest, 2)) .. "不同" end
+    if rest[1] == "worried" and rest[2] == "about" and #rest >= 3 then return subj .. timeZh .. "担心" .. translateNP(js_slice(rest, 2)) end
+    if rest[1] == "surprised" and rest[2] == "at" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "感到惊讶" end
+    if rest[1] == "excited" and rest[2] == "about" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "感到兴奋" end
+    if rest[1] == "satisfied" and rest[2] == "with" and #rest >= 3 then return subj .. timeZh .. "对" .. translateNP(js_slice(rest, 2)) .. "满意" end
+    if rest[1] == "afraid" and rest[2] == "of" and #rest >= 3 then return subj .. timeZh .. "怕" .. translateNP(js_slice(rest, 2)) end
+    -- too + adjective -> 太…了 (too's other gloss 也 is for adverbs)
+    if rest[1] == "too" and rest[2] and isAdjWord(rest[2]) then
+      return subj .. timeZh .. "太" .. (adjCore(wordZh(rest[2])) or "") .. "了"
+    end
+    -- adjective + enough (to VP) -> 够…了（，可以…）:
+    -- old enough to go to school -> 够大了，可以去上学
+    if rest[2] == "enough" and isAdjWord(rest[1]) then
+      local enAdj
+      if rest[1] == "old" then
+        enAdj = ((subjNoun == "book" or subjNoun == "car" or subjNoun == "house" or subjNoun == "phone" or subjNoun == "bag") and "旧" or "大")
+      else
+        enAdj = adjCore(wordZh(rest[1])) or ""
+      end
+      local enOut = subj .. timeZh .. "够" .. enAdj .. "了"
+      if rest[3] == "to" and #rest >= 4 then enOut = enOut .. "，可以" .. translateVP(js_slice(rest, 3)) end
+      return enOut
+    end
+    -- far from X -> 离X远
+    if rest[1] == "far" and rest[2] == "from" and #rest >= 3 then
+      return subj .. timeZh .. "离" .. translateNP(js_slice(rest, 2)) .. "远"
+    end
+    if #rest == 1 and rest[1] == "ready" then return subj .. timeZh .. "准备好了" end
+    if #rest == 1 and rest[1] == "asleep" then return subj .. timeZh .. "睡着了" end
+    -- between A and B -> 在A和B之间 (between's gloss is the
+    -- template 在…之间, which leaked whole into the sentence)
+    if rest[1] == "between" then
+      local bwAnd = js_indexOf(rest, "and")
+      if bwAnd >= 2 then
+        return subj .. timeZh .. "在" .. translateNP(js_slice(rest, 1, bwAnd)) .. "和" .. translateNP(js_slice(rest, bwAnd + 1)) .. "之间"
+      end
+    end
     if #rest == 1 and rest[1] == "here" then return subj .. timeZh .. "在这儿" end
     if #rest == 1 and rest[1] == "there" then return subj .. timeZh .. "在那儿" end
     if #rest == 1 and rest[1] == "open" then return subj .. timeZh .. "开着" end
@@ -1095,8 +1585,22 @@ translateClause = function(tokens, subjHint)
       end
       return nil
     end
+    -- getting + comparative -> 越来越 (get's gloss 得到 is for objects)
+    if rest[1] == "getting" and rest[2] and compBase(rest[2]) then
+      return subj .. timeZh .. "越来越" .. (adjCore(wordZh(compBase(rest[2]))) or "")
+    end
+    -- -ing adjectives are not progressives: the story is boring
+    -- -> 故事很无聊, never 故事正在使厌烦
+    if #rest == 1 then
+      for _, aig in ipairs({ "boring", "interesting", "exciting", "amazing", "surprising", "tiring", "relaxing", "moving" }) do
+        if rest[1] == aig then
+          return subj .. timeZh .. (neg and "不" or "很") .. (adjCore(wordZh(rest[1])) or "")
+        end
+      end
+    end
     if rest[1] and #rest[1] > 4 and rest[1]:sub(-3) == "ing" then
       local ib = baseForm(rest[1])
+      if ib == rest[1] then local igb = ingBase(rest[1]); if igb then ib = igb end end
       if ib ~= rest[1] then
         if ib == "wear" then
           local wObj = js_slice(rest, 1)
@@ -1115,6 +1619,9 @@ translateClause = function(tokens, subjHint)
           end
           return subj .. timeZh .. wfPlace .. "等" .. translateNP(wfRest)
         end
+        if rest[#rest] == "outside" then
+          return subj .. timeZh .. "正在外面" .. translateVP({ ib, table.unpack(js_slice(rest, 1, #rest - 1)) })
+        end
         local pf = progFront({ ib, table.unpack(js_slice(rest, 1)) })
         if pf then return subj .. timeZh .. "正在" .. pf[1] .. pf[2] end
         return subj .. timeZh .. "正在" .. translateVP({ ib, table.unpack(js_slice(rest, 1)) })
@@ -1122,6 +1629,7 @@ translateClause = function(tokens, subjHint)
     end
     if rest[1] == "still" and rest[2] and rest[2]:sub(-3) == "ing" then
       local stb = baseForm(rest[2])
+      if stb == rest[2] then local sigb = ingBase(rest[2]); if sigb then stb = sigb end end
       if stb ~= rest[2] then
         local sf = progFront({ stb, table.unpack(js_slice(rest, 2)) })
         if sf then return subj .. timeZh .. "还在" .. sf[1] .. sf[2] end
@@ -1160,19 +1668,58 @@ translateClause = function(tokens, subjHint)
      and tokens[i + 3] == "have" and tokens[i + 4] == "to" then
     return subj .. timeZh .. "不用" .. translateVP(js_slice(tokens, i + 4))
   end
-  -- present perfect
-  if (tokens[i + 1] == "have" or tokens[i + 1] == "has") and tokens[i + 2] ~= nil and tokens[i + 2] ~= "to" then
-    if tokens[i + 2] == "been" then
-      if tokens[i + 3] == "to" then
-        return subj .. timeZh .. "去过" .. translateNP(js_slice(tokens, i + 3))
-      end
-      return subj .. timeZh .. "去过" .. translateNP(js_slice(tokens, i + 2))
+  -- used to + verb -> 以前 (past habit): he used to smoke ->
+  -- 他以前抽烟 (used's glosses 旧的/用的 both mislead here)
+  if tokens[i + 1] == "used" and tokens[i + 2] == "to" and tokens[i + 3] ~= nil then
+    return subj .. timeZh .. "以前" .. translateVP(js_slice(tokens, i + 2))
+  end
+  -- present / past perfect: adverbs (already / just / never / ever) sit
+  -- between aux and participle; participles are recognised IRREG-first;
+  -- a trailing for-phrase is a duration (三年/很久), not 为了
+  if (tokens[i + 1] == "have" or tokens[i + 1] == "has" or tokens[i + 1] == "had")
+     and tokens[i + 2] ~= nil and tokens[i + 2] ~= "to" then
+    local pfPast = tokens[i + 1] == "had"
+    local pfJ = i + 1  -- 0-based index of the token after the aux
+    local pfNever, pfJust = false, false
+    while tokens[pfJ + 1] == "already" or tokens[pfJ + 1] == "just" or tokens[pfJ + 1] == "never"
+       or tokens[pfJ + 1] == "ever" or tokens[pfJ + 1] == "still" do
+      if tokens[pfJ + 1] == "never" then pfNever = true end
+      if tokens[pfJ + 1] == "just" then pfJust = true end
+      pfJ = pfJ + 1
     end
-    local pb0 = baseForm(tokens[i + 2])
-    if pb0 ~= tokens[i + 2] or PARTICIPLE[tokens[i + 2]] then
-      local pvTok = (tokens[i + 2] == "finished") and "finish" or pb0
-      local vpArr = { pvTok, table.unpack(js_slice(tokens, i + 2)) }
-      return subj .. timeZh .. "已经" .. translateVP(vpArr) .. "了"
+    if tokens[pfJ + 1] == "been" then
+      if pfNever then
+        return subj .. timeZh .. "从没去过" .. translateNP(js_slice(tokens, pfJ + (tokens[pfJ + 2] == "to" and 2 or 1)))
+      end
+      if tokens[pfJ + 2] == "to" then
+        return subj .. timeZh .. "去过" .. translateNP(js_slice(tokens, pfJ + 2))
+      end
+      return subj .. timeZh .. "去过" .. translateNP(js_slice(tokens, pfJ + 1))
+    end
+    local pfTok = tokens[pfJ + 1]
+    local pfBase = pfTok and (IRREG[pfTok] or baseForm(pfTok)) or nil
+    local pfIsPart = pfTok ~= nil and (pfBase ~= pfTok or PARTICIPLE[pfTok] ~= nil
+      or (pfJ > i + 1 and CLAUSE_VERB[pfTok] ~= nil))
+    if pfIsPart then
+      local pfRest = js_slice(tokens, pfJ + 1)
+      local pfDur = ""
+      local pfFor = js_indexOf(pfRest, "for")
+      if pfFor >= 0 then
+        local dToks = js_slice(pfRest, pfFor + 1)
+        if js_join(dToks, " ") == "a long time" then
+          pfDur = "很久"
+        elseif #dToks == 2 and NUMW[dToks[1]] and nz(nounZh(dToks[2])) then
+          pfDur = (dToks[1] == "two" and "两" or NUMW[dToks[1]]) .. adjCore(nounZh(dToks[2]))
+        elseif #dToks == 2 and dToks[1] == "a" and nz(nounZh(dToks[2])) then
+          pfDur = "一" .. adjCore(nounZh(dToks[2]))
+        end
+        if pfDur ~= "" then pfRest = js_slice(pfRest, 0, pfFor) end
+      end
+      local pvTok2 = (pfTok == "finished") and "finish" or pfBase
+      local pfVp = translateVP({ pvTok2, table.unpack(pfRest) })
+      if pfNever then return subj .. timeZh .. "从没" .. pfVp end
+      if pfPast then return subj .. timeZh .. pfVp .. (pfDur ~= "" and (pfDur .. "了") or "了") end
+      return subj .. timeZh .. (pfJust and "刚" or "已经") .. pfVp .. (pfDur ~= "" and (pfDur .. "了") or "了")
     end
   end
   -- negation / modal / auxiliaries
@@ -1200,11 +1747,26 @@ translateClause = function(tokens, subjHint)
   end
   if i >= #tokens then return subj .. timeZh .. (neg2 and "不" or "") .. modal end
   local placeZh, main = "", js_slice(tokens, i)
-  if #main > 2 and (main[#main] == "there" or main[#main] == "here") then
-    placeZh = (main[#main] == "there") and "在那儿" or "在这儿"
-    main = js_slice(main, 0, #main - 1)
-  end
   local mannerZh = ""
+  -- clause-initial still is an adverb: he still wants -> 他还想
+  local advStill = ""
+  if main[1] == "still" then advStill = "还"; main = js_slice(main, 1) end
+  -- a leading frequency adverb is a manner adverbial, not the VP
+  -- head: always gets up once became 总是 + NP（得到向上） because
+  -- the VP never saw its verb
+  local FREQ_ADV = { always = "总是", usually = "通常", often = "经常", sometimes = "有时", seldom = "很少", rarely = "很少" }
+  if FREQ_ADV[main[1]] and main[2] and (CLAUSE_VERB[baseForm(main[2])] or BE[main[2]]) then
+    mannerZh = FREQ_ADV[main[1]]
+    main = js_slice(main, 1)
+  end
+  if #main > 2 and (main[#main] == "there" or main[#main] == "here") then
+    -- a verb right before here/there owns it (wait here -> 在这儿等
+    -- via the VP rule); stealing it broke told him to wait here
+    if not CLAUSE_VERB[baseForm(main[#main - 1])] then
+      placeZh = (main[#main] == "there") and "在那儿" or "在这儿"
+      main = js_slice(main, 0, #main - 1)
+    end
+  end
   for bp = 0, #main - 2 do  -- 0-based bp; JS: bp + 1 < main.length
     if main[bp + 1] == "by" then
       local TRV = { train = "坐火车", bus = "坐公交车", car = "坐汽车", bike = "骑自行车", plane = "坐飞机", ship = "坐船", subway = "坐地铁" }
@@ -1238,8 +1800,12 @@ translateClause = function(tokens, subjHint)
         -- verb that nounZh's wordZh fallback misreads as one
         -- (decided to leave at once — leave is no object)
         local headIsNoun = not CLAUSE_VERB[baseForm(fHead2)] and not BE[fHead2] and fHead2 ~= "to"
-        if not (p >= 2 and objClean and headIsNoun and not NO_FRONT[fVerb]
-           and not ANIMATE[fHead2] and not ANIMATE[baseForm(fHead2)]) then
+        -- an intransitive verb's own PP fronts too (works in a
+        -- hospital -> 在医院工作); motion verbs keep their goal
+        local MOTION_KEEP = { arrive = 1, come = 1, go = 1, leave = 1, ["return"] = 1, reach = 1, live = 1, stay = 1 }
+        local p1Ok = p == 1 and CLAUSE_VERB[fVerb] ~= nil and not NO_FRONT[fVerb] and not MOTION_KEEP[fVerb]
+        if not ((p >= 2 and objClean and headIsNoun and not NO_FRONT[fVerb]
+           and not ANIMATE[fHead2] and not ANIMATE[baseForm(fHead2)]) or p1Ok) then
           skip = true
         end
       end
@@ -1290,9 +1856,13 @@ translateClause = function(tokens, subjHint)
     return subj .. timeZh .. placeZh .. "谁也" .. (negPast and "没" or "不") .. translateVP(mAny)
   end
   if neg2 and (modal == "会" or modal == "将") then
-    return subj .. timeZh .. placeZh .. mannerZh .. "不会" .. vp
+    return subj .. timeZh .. placeZh .. mannerZh .. advStill .. "不会" .. vp
   end
-  return subj .. timeZh .. placeZh .. mannerZh .. (neg2 and (negPast and "没" or "不") or "") .. modal .. vp
+  -- must not is prohibition 不许, not 不必须
+  if neg2 and modalWord == "must" then
+    return subj .. timeZh .. placeZh .. mannerZh .. advStill .. "不许" .. vp
+  end
+  return subj .. timeZh .. placeZh .. mannerZh .. advStill .. (neg2 and (negPast and "没" or "不") or "") .. modal .. vp
 end
 
 -- ---------- questions ----------
@@ -1302,11 +1872,90 @@ local function translateQuestion(tokens)
   local aux = tokens[1]
   if (aux == "have" or aux == "has") and PRON[tokens[2]] then
     local hRest = js_slice(tokens, 2)
-    if hRest[1] == "ever" then hRest = js_slice(hRest, 1) end
+    local hAdv = false
+    while hRest[1] == "ever" or hRest[1] == "never" or hRest[1] == "already" or hRest[1] == "just" do
+      hRest = js_slice(hRest, 1); hAdv = true
+    end
     if hRest[1] == "been" and hRest[2] == "to" then
       return PRON[tokens[2]] .. "去过" .. translateNP(js_slice(hRest, 2)) .. "吗"
     end
+    local hBase = hRest[1] and (IRREG[hRest[1]] or baseForm(hRest[1])) or nil
+    if hRest[1] and (hBase ~= hRest[1] or PARTICIPLE[hRest[1]] ~= nil
+       or (hAdv and CLAUSE_VERB[hRest[1]] ~= nil)) then
+      local hTok = (hRest[1] == "finished") and "finish" or hBase
+      return PRON[tokens[2]] .. translateVP({ hTok, table.unpack(js_slice(hRest, 1)) }) .. "了吗"
+    end
     return PRON[tokens[2]] .. "有" .. translateNP(hRest) .. "吗"
+  end
+  -- fixed wh-frames first: what time/day is it, weather like,
+  -- what does X mean — all produced word salad via the clause path
+  if aux == "what" and tokens[3] == "is" and tokens[4] == "it" then
+    if tokens[2] == "time" then return "现在几点" end
+    if tokens[2] == "day" then return "今天星期几" end
+    if tokens[2] == "date" then return "今天几号" end
+  end
+  if aux == "what" and tokens[2] == "is" and tokens[3] == "the" and tokens[4] == "weather" and tokens[5] == "like" then
+    return (tokens[6] == "tomorrow" and "明天" or (tokens[6] == "today" and "今天" or "")) .. "天气怎么样"
+  end
+  if aux == "what" and (tokens[2] == "do" or tokens[2] == "does") and tokens[#tokens] == "mean" and #tokens >= 5 then
+    return translateNP(js_slice(tokens, 2, #tokens - 1)) .. "是什么意思"
+  end
+  -- what color is her dress -> 她的连衣裙是什么颜色 (the wh-noun is
+  -- the complement, the NP after be is the subject)
+  if aux == "what" and nz(nounZh(tokens[2])) and BE[tokens[3]] and tokens[4] ~= nil then
+    return translateNP(js_slice(tokens, 3)) .. "是什么" .. nounZh(tokens[2])
+  end
+  -- how much is X -> X多少钱; how many Ns are there in P -> P有多少N
+  if aux == "how" and tokens[2] == "much" and BE[tokens[3]] then
+    return translateNP(js_slice(tokens, 3)) .. "多少钱"
+  end
+  if aux == "how" and tokens[2] == "many" and nz(nounZh(tokens[3])) and tokens[4] == "are" and tokens[5] == "there" then
+    local hmtRest = js_slice(tokens, 5)
+    if LOC_PREP[hmtRest[1]] then
+      local hmtPlace = translateNP(js_slice(hmtRest, 1))
+      if nz(hmtPlace) then
+        return hmtPlace .. locSuffix(hmtRest[1], hmtRest[#hmtRest]) .. "有多少" .. measureOf(tokens[3]) .. nounZh(tokens[3])
+      end
+    end
+    return "有多少" .. measureOf(tokens[3]) .. nounZh(tokens[3])
+  end
+  if aux == "how" and tokens[2] == "far" and BE[tokens[3]] then
+    return translateNP(js_slice(tokens, 3)) .. "有多远"
+  end
+  if aux == "how" and tokens[2] == "long" and tokens[3] == "does" and tokens[4] == "it" and tokens[5] == "take" then
+    local hltRest = js_slice(tokens, 5)
+    if hltRest[1] == "to" then return translateVP(js_slice(hltRest, 1)) .. "要多久" end
+    return "要多久"
+  end
+  if aux == "how" and tokens[2] == "long" and MODAL[tokens[3]] and PRON[tokens[4]] then
+    return PRON[tokens[4]] .. MODAL[tokens[3]] .. translateVP(js_slice(tokens, 4)) .. "多久"
+  end
+  if aux == "how" and tokens[2] == "often" and (tokens[3] == "do" or tokens[3] == "does") and PRON[tokens[4]] then
+    return PRON[tokens[4]] .. "多久" .. translateVP(js_slice(tokens, 4)) .. "一次"
+  end
+  -- how do you VP -> 你怎么VP (do-support has no Chinese counterpart)
+  if aux == "how" and (tokens[2] == "do" or tokens[2] == "does" or tokens[2] == "did") and PRON[tokens[3]] then
+    return PRON[tokens[3]] .. "怎么" .. translateVP(js_slice(tokens, 3))
+  end
+  -- which (one) do you like -> 你喜欢哪一个/哪本书
+  if aux == "which" then
+    local wDi = -1
+    if tokens[2] == "do" or tokens[2] == "does" then wDi = 1
+    elseif tokens[3] == "do" or tokens[3] == "does" then wDi = 2 end
+    if wDi > 0 and PRON[tokens[wDi + 2]] and tokens[wDi + 3] ~= nil then
+      local wVp = translateVP(js_slice(tokens, wDi + 2))
+      if wDi == 2 and tokens[2] ~= "one" and nz(nounZh(tokens[2])) then
+        return PRON[tokens[wDi + 2]] .. wVp .. "哪" .. measureOf(tokens[2]) .. nounZh(tokens[2])
+      end
+      return PRON[tokens[wDi + 2]] .. wVp .. "哪一个"
+    end
+  end
+  if aux == "must" and PRON[tokens[2]] then
+    return PRON[tokens[2]] .. "必须" .. translateVP(js_slice(tokens, 2)) .. "吗"
+  end
+  if aux == "would" and PRON[tokens[2]] and tokens[3] == "like" then
+    if tokens[4] == "to" then return PRON[tokens[2]] .. "想" .. translateVP(js_slice(tokens, 3)) .. "吗" end
+    return PRON[tokens[2]] .. "想要" .. translateNP(js_slice(tokens, 3)) .. "吗"
   end
   if BE[aux] and tokens[2] == "there" then
     local tqRest = js_slice(tokens, 2)
@@ -1447,8 +2096,10 @@ local CONTRACTION = { didnt = { "did", "not" }, doesnt = { "does", "not" }, isnt
 local translateSentence
 translateSentence = function(raw)
   raw = raw or ""
+  -- plural possessive first: students' books -> students poss books
+  local rawLow = raw:lower():gsub("([a-z])'(%s)", "%1 poss%2"):gsub("([a-z])'$", "%1 poss")
   -- JS: raw.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(nonempty)
-  local cleaned = raw:lower():gsub("[^a-z%s]", " ")
+  local cleaned = rawLow:gsub("[^a-z%s]", " ")
   local tokens = {}
   for t in cleaned:gmatch("[^%s]+") do
     local c = CONTRACTION[t]
@@ -1459,6 +2110,35 @@ translateSentence = function(raw)
       tokens[#tokens + 1] = t
     end
   end
+  -- resolve the standalone "s" tokens left behind by 's: possessive
+  -- marker, be/have contraction, or predicative possessive at the end
+  local resolved = {}
+  for si2 = 1, #tokens do
+    local st = tokens[si2]
+    if st ~= "s" then
+      resolved[#resolved + 1] = st
+    else
+      local sPrev = resolved[#resolved]
+      local sNext = tokens[si2 + 1]
+      if sPrev ~= nil then
+        if sPrev == "it" or sPrev == "that" or sPrev == "he" or sPrev == "she" or sPrev == "what"
+           or sPrev == "who" or sPrev == "there" or sPrev == "here" then
+          local sPart = sNext ~= nil and sNext:sub(-3) ~= "ing"
+            and (IRREG[sNext] ~= nil or PARTICIPLE[sNext] ~= nil or sNext == "been" or sNext:sub(-2) == "ed")
+          resolved[#resolved + 1] = sPart and "has" or "is"
+        elseif sNext == nil then
+          resolved[#resolved + 1] = "poss"
+        elseif nz(nounZh(sNext)) or sNext == "a" or sNext == "an" or sNext == "the" or sNext == "this"
+           or sNext == "that" or POSS[sNext] or NUMW[sNext]
+           or (isAdjWord(sNext) and nz(nounZh(tokens[si2 + 2]))) then
+          resolved[#resolved + 1] = "poss"
+        else
+          resolved[#resolved + 1] = "is"
+        end
+      end
+    end
+  end
+  tokens = resolved
   if #tokens == 0 then return "" end
   local key = js_join(tokens, " ")
   if PHRASE_MAP[key] then return PHRASE_MAP[key] end
@@ -1476,8 +2156,60 @@ translateSentence = function(raw)
       return "请" .. plInner
     end
   end
+  -- excuse me + question -> 请问… (excuse's gloss 借口 is a noun)
+  if tokens[1] == "excuse" and tokens[2] == "me" and #tokens > 2 then
+    local emRest = translateSentence(js_join(js_slice(tokens, 2), " "))
+    if nz(emRest) then return "请问，" .. emRest end
+  end
+  -- see you + time -> 时间 + 见 (see you next week -> 下周见)
+  if tokens[1] == "see" and tokens[2] == "you" then
+    if #tokens == 2 then return "再见" end
+    local syCopy = js_slice(tokens, 2)
+    local syTime = extractTime(syCopy)
+    if #syCopy == 0 and syTime ~= "" then return syTime .. "见" end
+    local syRest2 = translateSentence(js_join(js_slice(tokens, 2), " "))
+    if nz(syRest2) then return "再见，" .. syRest2 end
+  end
+  if tokens[1] == "good" and tokens[2] == "luck" and tokens[3] == "to" and #tokens >= 4 then
+    return "祝" .. translateNP(js_slice(tokens, 3)) .. "好运"
+  end
+  if key == "have a good day" then return "祝你有美好的一天" end
+  -- it takes me half an hour (to get there) -> 我（到那儿）要花半小时
+  if tokens[1] == "it" and (tokens[2] == "takes" or tokens[2] == "take") and PRON[tokens[3]] then
+    local tkRest = js_slice(tokens, 3)
+    local tkTo = js_indexOf(tkRest, "to")
+    local tkTime, tkVp = tkRest, ""
+    if tkTo > 0 then
+      tkTime = js_slice(tkRest, 0, tkTo)
+      tkVp = translateVP(js_slice(tkRest, tkTo))
+    end
+    local tkTimeZh = translateNP(tkTime)
+    if nz(tkTimeZh) then return PRON[tokens[3]] .. tkVp .. "要花" .. tkTimeZh end
+  end
   local q = translateQuestion(tokens)
   if q then return q end
+  -- exclamatives (after questions: how long/far are questions,
+  -- only a leftover how + adjective is an exclamation):
+  -- what a beautiful flower -> 多么美丽的花啊;
+  -- how beautiful the flower is -> 花多么美丽啊
+  if tokens[1] == "what" and (tokens[2] == "a" or tokens[2] == "an") and #tokens >= 3 then
+    local exRest = js_slice(tokens, 2)
+    local exNoun = nounZh(exRest[#exRest])
+    if nz(exNoun) then
+      local exAdjs = {}
+      for ei = 1, #exRest - 1 do
+        if isAdjWord(exRest[ei]) then exAdjs[#exAdjs + 1] = adjCore(wordZh(exRest[ei]) or "") end
+      end
+      return "多么" .. table.concat(exAdjs) .. "的" .. exNoun .. "啊"
+    end
+  end
+  if tokens[1] == "how" and tokens[2] ~= nil and isAdjWord(tokens[2]) and #tokens >= 3
+     and not MODAL[tokens[3]] and tokens[3] ~= "do" and tokens[3] ~= "does" and tokens[3] ~= "did" then
+    local hxRest = js_slice(tokens, 2)
+    while #hxRest > 0 and BE[hxRest[#hxRest]] do hxRest[#hxRest] = nil end
+    local hxSubj = translateNP(hxRest)
+    if nz(hxSubj) then return hxSubj .. "多么" .. (adjCore(wordZh(tokens[2])) or "") .. "啊" end
+  end
   for gn = math.min(#tokens - 1, 4), 2, -1 do
     local gk = js_join(js_slice(tokens, 0, gn), " ")
     if GREET_MAP[gk] then
@@ -1491,6 +2223,80 @@ translateSentence = function(raw)
     local vocRest = js_slice(tokens, 2)
     if #vocRest <= 2 and not PRON[vocRest[1]] and not BE[vocRest[1]] and nz(nounZh(vocRest[1])) then
       return translateNP(vocRest) .. "，" .. PHRASE_MAP[js_join(js_slice(tokens, 0, 2), " ")]
+    end
+  end
+  -- before / after + clause: Chinese fronts the time clause as
+  -- 在…之前/之后, whether it leads or trails; a prepositional
+  -- before dinner (no clause after it) never reaches this rule
+  local baIdx, baWord = -1, ""
+  for bx = 0, #tokens - 1 do
+    if tokens[bx + 1] == "before" or tokens[bx + 1] == "after" then baIdx = bx; baWord = tokens[bx + 1]; break end
+  end
+  local function subjStartAt(arr, s)  -- s is a 0-based index into arr
+    if SUBJ_PRON[arr[s + 1]] then return true end
+    if POSS[arr[s + 1]] and nz(nounZh(arr[s + 2]))
+       and (BE[arr[s + 3]] or MODAL[arr[s + 3]] or CLAUSE_VERB[baseForm(arr[s + 3])]) then return true end
+    if (arr[s + 1] == "the" or arr[s + 1] == "a" or arr[s + 1] == "an") and nz(nounZh(arr[s + 2]))
+       and (BE[arr[s + 3]] or MODAL[arr[s + 3]] or CLAUSE_VERB[baseForm(arr[s + 3])]) then return true end
+    return false
+  end
+  if baIdx == 0 then
+    local baBody = js_slice(tokens, 1)
+    local baSplit = -1
+    for bs2 = 2, #baBody - 2 do  -- 0-based bs2; JS: bs2 < baBody.length - 1
+      local bsOk = subjStartAt(baBody, bs2)
+        or (baBody[bs2 + 1] == "please" and CLAUSE_VERB[baseForm(baBody[bs2 + 2])])
+      local bprev = baBody[bs2]
+      if bsOk and bprev ~= "to" and bprev ~= "at" and bprev ~= "in" and bprev ~= "and" then
+        baSplit = bs2
+        break
+      end
+    end
+    if baSplit > 0 then
+      return "在" .. translateClause(js_slice(baBody, 0, baSplit))
+        .. (baWord == "before" and "之前" or "之后") .. "，" .. translateClause(js_slice(baBody, baSplit))
+    end
+    return "在" .. translateClause(baBody) .. (baWord == "before" and "之前" or "之后")
+  end
+  if baIdx >= 3 and subjStartAt(tokens, baIdx + 1) then
+    local baVerbOk = false
+    for bv = baIdx + 2, math.min(#tokens, baIdx + 6) - 1 do
+      if BE[tokens[bv + 1]] or MODAL[tokens[bv + 1]] or CLAUSE_VERB[baseForm(tokens[bv + 1])] then
+        baVerbOk = true
+        break
+      end
+    end
+    if baVerbOk then
+      local baMain = translateSentence(js_join(js_slice(tokens, 0, baIdx), " "))
+      local baSub = translateClause(js_slice(tokens, baIdx + 1))
+      if nz(baMain) and nz(baSub) then
+        return "在" .. baSub .. (baWord == "before" and "之前" or "之后") .. "，" .. baMain
+      end
+    end
+  end
+  -- complementizer that after a speech/cognition verb is silent in
+  -- Chinese; relative that survives (its left neighbour is the head noun)
+  local thIdx = -1
+  for tx = 2, #tokens - 2 do  -- 0-based tx; JS: tx < tokens.length - 1
+    if tokens[tx + 1] == "that" and SUBJ_PRON[tokens[tx + 2]] then thIdx = tx; break end
+  end
+  if thIdx > 0 then
+    local thPrev = baseForm(tokens[thIdx])
+    local thVerbOk = false
+    for _, tv in ipairs({ "think", "say", "know", "hope", "believe", "feel", "hear", "wish", "agree", "tell" }) do
+      if thPrev == tv then thVerbOk = true break end
+    end
+    if not thVerbOk then
+      local o1 = tokens[thIdx]
+      if (o1 == "me" or o1 == "you" or o1 == "us" or o1 == "him" or o1 == "her" or o1 == "them")
+         and baseForm(tokens[thIdx - 1]) == "tell" then
+        thVerbOk = true
+      end
+    end
+    if thVerbOk then
+      local thLeft = translateClause(js_slice(tokens, 0, thIdx))
+      local thRight = translateSentence(js_join(js_slice(tokens, thIdx + 1), " "))
+      if nz(thLeft) and nz(thRight) then return thLeft .. thRight end
     end
   end
   -- relative clauses
@@ -1585,6 +2391,47 @@ translateSentence = function(raw)
     end
     return "因为" .. translateClause(bcBody)
   end
+  -- a verbless determiner fragment is just a noun phrase:
+  -- another cup of tea (typed alone) is not a clause
+  if tokens[1] == "another" then
+    local anyVerb = false
+    for _, t in ipairs(tokens) do
+      if BE[t] or MODAL[t] or CLAUSE_VERB[baseForm(t)] then anyVerb = true break end
+    end
+    if not anyVerb then return translateNP(tokens) end
+  end
+  -- while A B -> 当A时，B; as soon as A B -> 一A就B
+  -- (while's dictionary gloss is the template 当…时, as soon as
+  -- has no entry at all — both leaked or vanished before)
+  if tokens[1] == "while" or (tokens[1] == "as" and tokens[2] == "soon" and tokens[3] == "as") then
+    local wBody = (tokens[1] == "while") and js_slice(tokens, 1) or js_slice(tokens, 3)
+    local wSplit = -1
+    local wVerbOk = #wBody > 1 and (BE[wBody[2]] or MODAL[wBody[2]]
+      or CLAUSE_VERB[baseForm(wBody[2])] or CLAUSE_VERB[stemOf(wBody[2]) or ""]
+      or wBody[2]:sub(-3) == "ing")
+    for wsx = (wVerbOk and 2 or 3), #wBody - 2 do  -- 0-based wsx
+      local wprev = wBody[wsx]
+      local wcand = wBody[wsx + 1]
+      local wSubjOk = PRON[wcand]
+        or (POSS[wcand] and nz(nounZh(wBody[wsx + 2]))
+            and (BE[wBody[wsx + 3]] or MODAL[wBody[wsx + 3]] or CLAUSE_VERB[baseForm(wBody[wsx + 3])]))
+        or (nz(nounZh(wcand)) and not CLAUSE_VERB[baseForm(wcand)]
+            and (BE[wBody[wsx + 2]] or MODAL[wBody[wsx + 2]] or CLAUSE_VERB[baseForm(wBody[wsx + 2])]))
+      if wSubjOk and not BE[wprev] and not MODAL[wprev]
+         and wprev ~= "to" and wprev ~= "at" and wprev ~= "in" and wprev ~= "and" then
+        wSplit = wsx
+        break
+      end
+    end
+    if wSplit > 0 then
+      local wLeft = translateClause(js_slice(wBody, 0, wSplit))
+      local wRight = translateClause(js_slice(wBody, wSplit))
+      if tokens[1] == "while" then return "当" .. wLeft .. "时，" .. wRight end
+      return "一" .. wLeft .. "就" .. wRight
+    end
+    if tokens[1] == "while" then return "当" .. translateClause(wBody) .. "时" end
+    return translateClause(wBody)
+  end
   if tokens[1] == "if" or tokens[1] == "when" then
     local isIf = tokens[1] == "if"
     local body = js_slice(tokens, 1)
@@ -1596,7 +2443,18 @@ translateSentence = function(raw)
       or body[2]:sub(-3) == "ing")
     for sIdx = (firstVerbOk and 2 or 3), #body - 2 do  -- 0-based sIdx; JS: sIdx < body.length - 1
       local prev = body[sIdx]
-      if PRON[body[sIdx + 1]] and not BE[prev] and not MODAL[prev]
+      local cand = body[sIdx + 1]
+      -- the main clause may start with a pronoun, a possessive subject
+      -- (when I got home my mother was …), or a bare noun subject
+      local sSubjOk = PRON[cand]
+        or (POSS[cand] and nz(nounZh(body[sIdx + 2]))
+            and (BE[body[sIdx + 3]] or MODAL[body[sIdx + 3]] or CLAUSE_VERB[baseForm(body[sIdx + 3])]))
+        or (nz(nounZh(cand)) and not CLAUSE_VERB[baseForm(cand)]
+            and (BE[body[sIdx + 2]] or MODAL[body[sIdx + 2]] or CLAUSE_VERB[baseForm(body[sIdx + 2])]))
+        -- or with a bare imperative (if you are hungry eat something):
+        -- a clause verb right after an adjective ends the condition
+        or (CLAUSE_VERB[baseForm(cand)] and isAdjWord(prev))
+      if sSubjOk and not BE[prev] and not MODAL[prev]
          and prev ~= "to" and prev ~= "at" and prev ~= "in" and prev ~= "and" then
         splitAt = sIdx
         break
@@ -1633,7 +2491,13 @@ translateSentence = function(raw)
       or aBody[2]:sub(-3) == "ing")
     for asx = (aVerbOk and 2 or 3), #aBody - 2 do  -- 0-based asx
       local aprev = aBody[asx]
-      if PRON[aBody[asx + 1]] and not BE[aprev] and not MODAL[aprev]
+      local candA = aBody[asx + 1]
+      local aSubjOk = PRON[candA]
+        or (POSS[candA] and nz(nounZh(aBody[asx + 2]))
+            and (BE[aBody[asx + 3]] or MODAL[aBody[asx + 3]] or CLAUSE_VERB[baseForm(aBody[asx + 3])]))
+        or (nz(nounZh(candA)) and not CLAUSE_VERB[baseForm(candA)]
+            and (BE[aBody[asx + 2]] or MODAL[aBody[asx + 2]] or CLAUSE_VERB[baseForm(aBody[asx + 2])]))
+      if aSubjOk and not BE[aprev] and not MODAL[aprev]
          and aprev ~= "to" and aprev ~= "at" and aprev ~= "in" and aprev ~= "and" then
         aSplit = asx
         break
@@ -1714,6 +2578,9 @@ function M.effective(raw)
   -- typo: never fuzzy-fix it (the lexicon expansion put near-miss nouns
   -- within edit distance 2 of half the verb forms — watchdog!)
   local function isForm(w)
+    -- a token carrying an apostrophe (tom's / students') is a possessive
+    -- form, never a typo: fuzzy-fixing it would destroy the name
+    if w:find("'", 1, true) then return true end
     if IRREG[w] then return true end
     local b = baseForm(w)
     if b ~= w and findWord(b) then return true end
